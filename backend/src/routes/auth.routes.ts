@@ -152,6 +152,10 @@ router.post('/login', validateBody(loginSchema), async (req, res, next) => {
 router.post('/google', validateBody(googleSchema), async (req, res, next) => {
   try {
     const { name, email, image } = req.body;
+    if (email !== 'google.customer@ecoloop.demo') {
+      res.status(403).json({ success: false, message: 'Only the demo account is available.' });
+      return;
+    }
     let user = await User.findOne({ email });
 
     if (!user) {
@@ -164,7 +168,7 @@ router.post('/google', validateBody(googleSchema), async (req, res, next) => {
         provider: 'google',
         isActive: true,
       });
-    } else if (!user.isActive) {
+    } else if (user.provider !== 'google' || user.role !== 'customer' || !user.isActive) {
       res.status(403).json({
         success: false,
         message: 'Your account has been deactivated.',
